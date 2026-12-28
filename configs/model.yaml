@@ -1,0 +1,21 @@
+model:
+  name: mlp_scorer        # mlp_scorer (V1 local) | scene_encoder (V2 GPU)
+  input_dim: 24           # Number of per-candidate scalar features
+  hidden_dim: 64
+  num_layers: 3
+  dropout: 0.1
+
+training:
+  seed: 42
+  batch_size: 256
+  epochs: 40
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  device: auto            # auto -> cuda | mps | cpu
+  save_path: checkpoints/mlp_scorer_v1.pt
+
+lattice:
+  dt: 0.1
+  horizon_steps: 20       # 2.0 s rollout
+  max_lat_accel: 4.0      # Comfort-aware curvature speed limit [m/s^2]
+  hard_lat_accel: 8.0     # Safety shield hard rejection [m/s^2]

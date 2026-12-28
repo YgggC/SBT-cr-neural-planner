@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sbt-cr-neural-planner"
+version = "0.1.0"
+description = "Physics-safe neural lattice motion planner benchmarked against CommonRoad ReactivePlanner"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "pillow",
+    "pyyaml",
+    "shapely",
+    "torch>=2.0",
+    "commonroad-io",
+    "commonroad-route-planner",
+    "commonroad-reactive-planner",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

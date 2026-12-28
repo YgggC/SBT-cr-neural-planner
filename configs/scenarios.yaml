@@ -1,0 +1,21 @@
+# Strict map/scenario-level split to avoid leakage between training and evaluation.
+# Download matching .xml files from https://commonroad.in.tum.de/scenarios/ into data/raw/.
+
+train:
+  - DEU_A9-1_1_T-1
+  - DEU_A9-3_1_T-1
+  - USA_US101-3_3_T-1
+  - USA_US101-12_1_T-1
+  - DEU_Gar-1_1_T-1
+
+val:
+  - DEU_A99-1_1_T-1
+  - USA_US101-21_1_T-1
+
+test:
+  - ZAM_Over-1_1
+  - DEU_A9-2_1_T-1
+  - USA_US101-8_1_T-1
+  - ZAM_Zip-1_1_T-1
+  - DEU_Muc-3_1_T-1
+  - ZAM_Tjunction-1_1_T-1

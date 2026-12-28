@@ -1,24 +1,21 @@
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
-
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
 *.egg-info/
-dist/
-build/
-.env
-.venv
+.venv/
+venv/
 
-# Jupyter
+# Data & artifacts
+data/raw/*.xml
+data/processed/*.npz
+data/processed/*.pt
+outputs/*
+!outputs/.gitkeep
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Notebooks & OS
 .ipynb_checkpoints/
-
-# CommonRoad local source (large external library, not part of this project)
-commonroad_io-master/
-
-# Generated outputs (optional: comment out if you want to track these)
-# DEU_AutobahnExit-1.xml
-# autobahn_exit_simulation.gif
+.DS_Store
+.vscode/
+.idea/
