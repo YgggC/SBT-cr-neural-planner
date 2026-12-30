@@ -7,6 +7,8 @@ venv/
 
 # Data & artifacts
 data/raw/*.xml
+data/test_blind/*.xml
+data/archive_initial/*.xml
 data/processed/*.npz
 data/processed/*.pt
 outputs/*

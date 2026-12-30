@@ -1,0 +1,800 @@
+{
+  "country_prefix": "DEU_",
+  "version": "2020a",
+  "total_selected": 72,
+  "downloaded_ok": 72,
+  "failed": 0,
+  "test_prefixes": [
+    "DEU_BadEssen",
+    "DEU_BadWaldsee",
+    "DEU_Damme",
+    "DEU_Goeppingen",
+    "DEU_Lengede"
+  ],
+  "tag_coverage": {
+    "highway": 2,
+    "comfort": 4,
+    "lane_following": 2,
+    "multi_lane": 5,
+    "oncoming_traffic": 4,
+    "no_oncoming_traffic": 4,
+    "parallel_lanes": 4,
+    "speed_limit": 4,
+    "critical": 27,
+    "intersection": 6,
+    "merging_lanes": 5,
+    "single_lane": 5,
+    "urban": 2,
+    "lane_change": 2,
+    "two_lane": 2,
+    "simulated": 5,
+    "roundabout": 22,
+    "turn_left": 5,
+    "turn_right": 5
+  },
+  "scenarios": [
+    {
+      "name": "DEU_A99-1_1_T-1",
+      "uuid": "b4422276-67b6-476e-9b62-bedb78ecdd5f",
+      "prefix": "DEU_A99",
+      "tags": [
+        "highway",
+        "comfort",
+        "lane_following",
+        "multi_lane",
+        "oncoming_traffic",
+        "no_oncoming_traffic",
+        "parallel_lanes",
+        "speed_limit"
+      ],
+      "split": "train_pool",
+      "status": "ok (96KB)"
+    },
+    {
+      "name": "DEU_BadWaldsee-4_1_T-1",
+      "uuid": "9b143947-c378-4b95-ba69-75ee5acbfbc7",
+      "prefix": "DEU_BadWaldsee",
+      "tags": [
+        "critical"
+      ],
+      "split": "test_blind",
+      "status": "ok (195KB)"
+    },
+    {
+      "name": "DEU_BadAibling-49_1_T-2",
+      "uuid": "690bae9c-b11d-498a-a331-e7474b24c2b6",
+      "prefix": "DEU_BadAibling",
+      "tags": [
+        "intersection",
+        "merging_lanes",
+        "single_lane"
+      ],
+      "split": "train_pool",
+      "status": "ok (876KB)"
+    },
+    {
+      "name": "DEU_Muc-2_1_T-1",
+      "uuid": "41bc59fe-ddd9-4949-93a8-7ac10d14bd31",
+      "prefix": "DEU_Muc",
+      "tags": [
+        "urban",
+        "comfort",
+        "lane_change",
+        "oncoming_traffic",
+        "no_oncoming_traffic",
+        "parallel_lanes",
+        "speed_limit",
+        "two_lane"
+      ],
+      "split": "train_pool",
+      "status": "cached"
+    },
+    {
+      "name": "DEU_Arnstadt-58_1_T-1",
+      "uuid": "d8372dfe-5f86-4b15-a8bf-52b92b762527",
+      "prefix": "DEU_Arnstadt",
+      "tags": [
+        "intersection",
+        "merging_lanes",
+        "simulated",
+        "single_lane"
+      ],
+      "split": "train_pool",
+      "status": "ok (1213KB)"
+    },
+    {
+      "name": "DEU_Heilbronn-183_1_T-13",
+      "uuid": "6213a7a2-0b35-4b74-876c-f5d2459d69bc",
+      "prefix": "DEU_Heilbronn",
+      "tags": [
+        "multi_lane"
+      ],
+      "split": "train_pool",
+      "status": "ok (5153KB)"
+    },
+    {
+      "name": "DEU_Kitzingen-50_1_T-5",
+      "uuid": "32025df4-56cb-459c-b485-c8de8cfd347e",
+      "prefix": "DEU_Kitzingen",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (5293KB)"
+    },
+    {
+      "name": "DEU_Aschaffenburg-14_10_T-1",
+      "uuid": "ccaee021-f81d-4a62-b5d6-60b2fefed214",
+      "prefix": "DEU_Aschaffenburg",
+      "tags": [
+        "simulated"
+      ],
+      "split": "train_pool",
+      "status": "ok (1545KB)"
+    },
+    {
+      "name": "DEU_Bebra-1_1_T-2",
+      "uuid": "087db3b5-c5f1-49e4-8463-55d3efeb3704",
+      "prefix": "DEU_Bebra",
+      "tags": [
+        "merging_lanes",
+        "single_lane",
+        "turn_left"
+      ],
+      "split": "train_pool",
+      "status": "ok (951KB)"
+    },
+    {
+      "name": "DEU_Damme-1_1_T-1",
+      "uuid": "02c1276a-515c-4555-a105-a7857c863137",
+      "prefix": "DEU_Damme",
+      "tags": [
+        "turn_left"
+      ],
+      "split": "test_blind",
+      "status": "ok (373KB)"
+    },
+    {
+      "name": "DEU_Darmstadt-10_1_T-3",
+      "uuid": "35bb29b1-4b75-415c-93c0-15bf004d51f7",
+      "prefix": "DEU_Darmstadt",
+      "tags": [
+        "turn_right"
+      ],
+      "split": "train_pool",
+      "status": "ok (6048KB)"
+    },
+    {
+      "name": "DEU_Flensburg-26_1_T-1",
+      "uuid": "5d97f248-0d3f-4b02-bbcb-6e6bcbee603d",
+      "prefix": "DEU_Flensburg",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (1027KB)"
+    },
+    {
+      "name": "DEU_Ibbenbueren-8_1_T-1",
+      "uuid": "8e2642fd-9298-4bd7-a546-c3632f3fe132",
+      "prefix": "DEU_Ibbenbueren",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (267KB)"
+    },
+    {
+      "name": "DEU_Herzogenaurach-41_1_T-2",
+      "uuid": "7b72fe47-b988-44c6-a45f-d4d7e3ae7023",
+      "prefix": "DEU_Herzogenaurach",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (4424KB)"
+    },
+    {
+      "name": "DEU_Salzwedel-67_1_T-3",
+      "uuid": "7102f3fd-819e-4b02-8e7d-a9a570a42bd8",
+      "prefix": "DEU_Salzwedel",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (2617KB)"
+    },
+    {
+      "name": "DEU_Hennigsdorf-3_3_T-1",
+      "uuid": "4c7154c4-cd3b-4967-b3dd-70c2005f655c",
+      "prefix": "DEU_Hennigsdorf",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (225KB)"
+    },
+    {
+      "name": "DEU_Kleinmachnow-39_1_T-1",
+      "uuid": "5d484984-b8a8-430b-a20d-3a588c2233dd",
+      "prefix": "DEU_Kleinmachnow",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (284KB)"
+    },
+    {
+      "name": "DEU_Lohmar-1_1_T-1",
+      "uuid": "462a5e26-96b1-4514-9b64-7c794254fc70",
+      "prefix": "DEU_Lohmar",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (2079KB)"
+    },
+    {
+      "name": "DEU_Riesa-10_1_T-1",
+      "uuid": "cfd4c2ce-6156-4fc6-8cf7-fabbd26a11b8",
+      "prefix": "DEU_Riesa",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (764KB)"
+    },
+    {
+      "name": "DEU_Bilderstoeckchen-4_1_T-1",
+      "uuid": "7ced9714-3b2f-4562-8072-be8102c2d115",
+      "prefix": "DEU_Bilderstoeckchen",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (205KB)"
+    },
+    {
+      "name": "DEU_Schwetzingen-53_1_T-7",
+      "uuid": "fec60320-3663-4f4d-af41-fc0a8897e1a9",
+      "prefix": "DEU_Schwetzingen",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (1925KB)"
+    },
+    {
+      "name": "DEU_BadEssen-2_3_T-1",
+      "uuid": "9c43695f-36f9-4ae8-8fd7-11efcff8db30",
+      "prefix": "DEU_BadEssen",
+      "tags": [
+        "critical"
+      ],
+      "split": "test_blind",
+      "status": "ok (191KB)"
+    },
+    {
+      "name": "DEU_Backnang-2_6_T-1",
+      "uuid": "8ebae4b8-7651-4b0a-883c-2e907b44ac73",
+      "prefix": "DEU_Backnang",
+      "tags": [
+        "critical",
+        "intersection"
+      ],
+      "split": "train_pool",
+      "status": "ok (295KB)"
+    },
+    {
+      "name": "DEU_Lengede-5_1_T-1",
+      "uuid": "b1b2522e-8edc-4d51-b889-8871ab690b96",
+      "prefix": "DEU_Lengede",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "test_blind",
+      "status": "ok (971KB)"
+    },
+    {
+      "name": "DEU_Guetersloh-14_3_T-1",
+      "uuid": "c61cfcea-2890-47b5-a0b6-6dba01d66bd5",
+      "prefix": "DEU_Guetersloh",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (180KB)"
+    },
+    {
+      "name": "DEU_Weimar-35_1_T-1",
+      "uuid": "8498b03c-511d-4fa7-9d1d-bb8d0f352212",
+      "prefix": "DEU_Weimar",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (991KB)"
+    },
+    {
+      "name": "DEU_Goeppingen-61_1_T-6",
+      "uuid": "2fd6f845-52f1-4884-9b88-36e8eb35206e",
+      "prefix": "DEU_Goeppingen",
+      "tags": [
+        "turn_right"
+      ],
+      "split": "test_blind",
+      "status": "ok (1219KB)"
+    },
+    {
+      "name": "DEU_Wolfsburg-34_1_T-1",
+      "uuid": "8d2fcede-dfb9-47e4-a664-e138bef9c8d8",
+      "prefix": "DEU_Wolfsburg",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (482KB)"
+    },
+    {
+      "name": "DEU_Flensburg-86_1_T-1",
+      "uuid": "b33a8c50-96f9-4f4c-b7e9-e27d2577ea3d",
+      "prefix": "DEU_Flensburg",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (2472KB)"
+    },
+    {
+      "name": "DEU_BadWaldsee-1_1_T-1",
+      "uuid": "568a16f0-ec4b-43c5-8570-0107268e6471",
+      "prefix": "DEU_BadWaldsee",
+      "tags": [
+        "critical"
+      ],
+      "split": "test_blind",
+      "status": "ok (300KB)"
+    },
+    {
+      "name": "DEU_Ibbenbueren-16_2_T-1",
+      "uuid": "7751239f-3137-4fe4-bae5-21f14945ede6",
+      "prefix": "DEU_Ibbenbueren",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (250KB)"
+    },
+    {
+      "name": "DEU_Darmstadt-13_1_T-2",
+      "uuid": "78e2afab-0eab-4689-b3bd-05aa2f1c916c",
+      "prefix": "DEU_Darmstadt",
+      "tags": [
+        "turn_right"
+      ],
+      "split": "train_pool",
+      "status": "ok (2265KB)"
+    },
+    {
+      "name": "DEU_Aschaffenburg-10_13_T-1",
+      "uuid": "50ab398e-d311-446e-be50-853d4d65692b",
+      "prefix": "DEU_Aschaffenburg",
+      "tags": [
+        "simulated"
+      ],
+      "split": "train_pool",
+      "status": "ok (1857KB)"
+    },
+    {
+      "name": "DEU_Herzogenaurach-117_1_T-8",
+      "uuid": "dfdfc601-39be-4c62-b179-3fdc8e0c0327",
+      "prefix": "DEU_Herzogenaurach",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (4425KB)"
+    },
+    {
+      "name": "DEU_Salzwedel-67_1_T-2",
+      "uuid": "aedb4613-ae35-4c9c-9aa0-77ca2235d97a",
+      "prefix": "DEU_Salzwedel",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (2683KB)"
+    },
+    {
+      "name": "DEU_Hennigsdorf-5_2_T-1",
+      "uuid": "8ae3fb64-5da2-493d-8ef4-2bf77eee1675",
+      "prefix": "DEU_Hennigsdorf",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (188KB)"
+    },
+    {
+      "name": "DEU_Heilbronn-162_1_T-6",
+      "uuid": "701bd3e4-9d99-4eeb-a03f-e95ae87d7fee",
+      "prefix": "DEU_Heilbronn",
+      "tags": [
+        "multi_lane"
+      ],
+      "split": "train_pool",
+      "status": "ok (1770KB)"
+    },
+    {
+      "name": "DEU_Lohmar-13_1_T-1",
+      "uuid": "900f9ee8-ecc6-41e1-a83c-f7c4cd164061",
+      "prefix": "DEU_Lohmar",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (1230KB)"
+    },
+    {
+      "name": "DEU_Riesa-10_1_T-2",
+      "uuid": "e17fca75-9aef-441e-b4bc-0a3c927f0721",
+      "prefix": "DEU_Riesa",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (764KB)"
+    },
+    {
+      "name": "DEU_Bilderstoeckchen-2_1_T-1",
+      "uuid": "ed2637e2-26fd-489a-9b10-286229eac8ea",
+      "prefix": "DEU_Bilderstoeckchen",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (212KB)"
+    },
+    {
+      "name": "DEU_Schwetzingen-53_1_T-5",
+      "uuid": "ec511ba3-0ebd-412d-8a7f-511978b9c22e",
+      "prefix": "DEU_Schwetzingen",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (1819KB)"
+    },
+    {
+      "name": "DEU_BadEssen-2_4_T-1",
+      "uuid": "d51c79d1-e899-4f17-84fb-f0bd2713c091",
+      "prefix": "DEU_BadEssen",
+      "tags": [
+        "critical"
+      ],
+      "split": "test_blind",
+      "status": "ok (176KB)"
+    },
+    {
+      "name": "DEU_Kitzingen-50_1_T-2",
+      "uuid": "ff5f153d-05d8-4c5f-8c5e-735c8a79627e",
+      "prefix": "DEU_Kitzingen",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (3856KB)"
+    },
+    {
+      "name": "DEU_Backnang-2_1_T-1",
+      "uuid": "1a7bf16e-4276-454a-8f2e-6c20e491bbef",
+      "prefix": "DEU_Backnang",
+      "tags": [
+        "critical",
+        "intersection"
+      ],
+      "split": "train_pool",
+      "status": "ok (310KB)"
+    },
+    {
+      "name": "DEU_Lengede-5_1_T-2",
+      "uuid": "516999e9-643b-47bb-b126-a2e60cbe57b1",
+      "prefix": "DEU_Lengede",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "test_blind",
+      "status": "ok (678KB)"
+    },
+    {
+      "name": "DEU_Guetersloh-14_1_T-1",
+      "uuid": "d09aa333-f4b4-48b0-a51d-163b3c30686c",
+      "prefix": "DEU_Guetersloh",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (189KB)"
+    },
+    {
+      "name": "DEU_Weimar-35_1_T-2",
+      "uuid": "3cc46951-01a1-4830-9de9-6a88d7cb3964",
+      "prefix": "DEU_Weimar",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (1200KB)"
+    },
+    {
+      "name": "DEU_Goeppingen-2_1_T-2",
+      "uuid": "268661ab-b0ad-48e6-aa6c-a681a18b0b86",
+      "prefix": "DEU_Goeppingen",
+      "tags": [
+        "turn_left"
+      ],
+      "split": "test_blind",
+      "status": "ok (290KB)"
+    },
+    {
+      "name": "DEU_BadAibling-8_1_T-1",
+      "uuid": "ee9f4938-7401-46e8-8b64-a19148999634",
+      "prefix": "DEU_BadAibling",
+      "tags": [
+        "merging_lanes",
+        "single_lane",
+        "turn_left"
+      ],
+      "split": "train_pool",
+      "status": "ok (293KB)"
+    },
+    {
+      "name": "DEU_A99-1_2_T-1",
+      "uuid": "ed7a4a0f-ed70-42f1-8685-f5d03fedf067",
+      "prefix": "DEU_A99",
+      "tags": [
+        "highway",
+        "comfort",
+        "lane_following",
+        "multi_lane",
+        "oncoming_traffic",
+        "no_oncoming_traffic",
+        "parallel_lanes",
+        "speed_limit"
+      ],
+      "split": "train_pool",
+      "status": "ok (96KB)"
+    },
+    {
+      "name": "DEU_Bebra-42_1_T-2",
+      "uuid": "92b8ecec-9afc-40c0-b533-8bb15d2ba2f6",
+      "prefix": "DEU_Bebra",
+      "tags": [
+        "turn_right"
+      ],
+      "split": "train_pool",
+      "status": "ok (2988KB)"
+    },
+    {
+      "name": "DEU_Muc-2_2_T-1",
+      "uuid": "ad501e19-48b0-409c-8533-bf2a908da7a3",
+      "prefix": "DEU_Muc",
+      "tags": [
+        "urban",
+        "comfort",
+        "lane_change",
+        "oncoming_traffic",
+        "no_oncoming_traffic",
+        "parallel_lanes",
+        "speed_limit",
+        "two_lane"
+      ],
+      "split": "train_pool",
+      "status": "ok (68KB)"
+    },
+    {
+      "name": "DEU_Arnstadt-92_1_T-6",
+      "uuid": "83e8140a-1312-490d-9278-c31dfa45932b",
+      "prefix": "DEU_Arnstadt",
+      "tags": [
+        "intersection",
+        "merging_lanes",
+        "simulated",
+        "single_lane"
+      ],
+      "split": "train_pool",
+      "status": "ok (1354KB)"
+    },
+    {
+      "name": "DEU_Damme-28_1_T-1",
+      "uuid": "e30ca356-d693-4227-a4d5-5f8024d3ecfd",
+      "prefix": "DEU_Damme",
+      "tags": [
+        "turn_left"
+      ],
+      "split": "test_blind",
+      "status": "ok (1499KB)"
+    },
+    {
+      "name": "DEU_Flensburg-57_1_T-1",
+      "uuid": "65094cc8-e84f-438a-a2bf-a613eb63a381",
+      "prefix": "DEU_Flensburg",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (2182KB)"
+    },
+    {
+      "name": "DEU_BadWaldsee-1_2_T-1",
+      "uuid": "ef2bceca-be34-4ff5-b32c-63c3d97b72e8",
+      "prefix": "DEU_BadWaldsee",
+      "tags": [
+        "critical"
+      ],
+      "split": "test_blind",
+      "status": "ok (300KB)"
+    },
+    {
+      "name": "DEU_Ibbenbueren-7_3_T-1",
+      "uuid": "14cde95f-b3c5-46a4-857c-75acdbf370a2",
+      "prefix": "DEU_Ibbenbueren",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (259KB)"
+    },
+    {
+      "name": "DEU_Darmstadt-46_1_T-3",
+      "uuid": "0272d069-5aab-4f11-a565-ea38c5f8481b",
+      "prefix": "DEU_Darmstadt",
+      "tags": [
+        "multi_lane"
+      ],
+      "split": "train_pool",
+      "status": "ok (7708KB)"
+    },
+    {
+      "name": "DEU_Aschaffenburg-15_4_T-1",
+      "uuid": "b120b01f-790c-480f-a91c-a938c9de6862",
+      "prefix": "DEU_Aschaffenburg",
+      "tags": [
+        "simulated"
+      ],
+      "split": "train_pool",
+      "status": "ok (872KB)"
+    },
+    {
+      "name": "DEU_Herzogenaurach-105_1_T-6",
+      "uuid": "ddcf9ca8-03bc-4905-abba-3e68dea4d739",
+      "prefix": "DEU_Herzogenaurach",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (4370KB)"
+    },
+    {
+      "name": "DEU_Salzwedel-114_1_T-1",
+      "uuid": "06529f43-9ba4-4578-a1dc-0e8b7685aad9",
+      "prefix": "DEU_Salzwedel",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (689KB)"
+    },
+    {
+      "name": "DEU_Hennigsdorf-15_3_T-1",
+      "uuid": "0884229d-d430-4367-8cb5-505e12467193",
+      "prefix": "DEU_Hennigsdorf",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (206KB)"
+    },
+    {
+      "name": "DEU_Heilbronn-262_1_T-4",
+      "uuid": "c7eef19d-cd1d-40e1-81cc-02de44061284",
+      "prefix": "DEU_Heilbronn",
+      "tags": [
+        "turn_right"
+      ],
+      "split": "train_pool",
+      "status": "ok (3916KB)"
+    },
+    {
+      "name": "DEU_Lohmar-12_1_T-1",
+      "uuid": "0c905672-de64-4e82-9ea0-4bc6a33c00d3",
+      "prefix": "DEU_Lohmar",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (1420KB)"
+    },
+    {
+      "name": "DEU_Riesa-10_1_T-3",
+      "uuid": "35f05804-3946-4eac-b6c9-a7b7c8a59334",
+      "prefix": "DEU_Riesa",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (967KB)"
+    },
+    {
+      "name": "DEU_Bilderstoeckchen-2_3_T-1",
+      "uuid": "8cc80a59-b401-41f5-a076-b4836e99eb01",
+      "prefix": "DEU_Bilderstoeckchen",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (179KB)"
+    },
+    {
+      "name": "DEU_Schwetzingen-185_1_T-3",
+      "uuid": "95680267-1047-4237-9e51-f94647a6e3e9",
+      "prefix": "DEU_Schwetzingen",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (1806KB)"
+    },
+    {
+      "name": "DEU_BadEssen-4_1_T-1",
+      "uuid": "167fea9d-ef75-4fe9-944d-f139026e96bb",
+      "prefix": "DEU_BadEssen",
+      "tags": [
+        "critical"
+      ],
+      "split": "test_blind",
+      "status": "ok (143KB)"
+    },
+    {
+      "name": "DEU_Kitzingen-50_1_T-8",
+      "uuid": "0c51c7ba-ba09-4540-bcf2-8468a14efa2e",
+      "prefix": "DEU_Kitzingen",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (4964KB)"
+    },
+    {
+      "name": "DEU_Backnang-3_2_T-1",
+      "uuid": "7a904591-2870-4681-b393-7c99345a0208",
+      "prefix": "DEU_Backnang",
+      "tags": [
+        "critical",
+        "intersection"
+      ],
+      "split": "train_pool",
+      "status": "ok (274KB)"
+    },
+    {
+      "name": "DEU_Guetersloh-29_2_T-1",
+      "uuid": "1884738a-2158-4cfc-8132-21abc91503bf",
+      "prefix": "DEU_Guetersloh",
+      "tags": [
+        "critical"
+      ],
+      "split": "train_pool",
+      "status": "ok (202KB)"
+    },
+    {
+      "name": "DEU_Weimar-35_1_T-3",
+      "uuid": "1a86ddc3-34ee-4efd-bfea-05fcc6180440",
+      "prefix": "DEU_Weimar",
+      "tags": [
+        "roundabout"
+      ],
+      "split": "train_pool",
+      "status": "ok (1154KB)"
+    }
+  ]
+}
