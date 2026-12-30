@@ -29,6 +29,7 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=Path("outputs"))
     parser.add_argument("--replan-freq", type=int, default=3)
     parser.add_argument("--max-steps", type=int, default=120)
+    parser.add_argument("--prediction-mode", type=str, default="oracle", choices=["oracle", "cv"])
     parser.add_argument("--render-gif", action="store_true")
     args = parser.parse_args()
 
@@ -63,6 +64,7 @@ def main() -> None:
                 replanning_frequency=args.replan_freq,
                 max_lat_accel=max_lat_accel,
                 hard_lat_accel=hard_lat_accel,
+                prediction_mode=args.prediction_mode,
             )
         elif pname == "neural_lattice":
             if not args.checkpoint.exists():
@@ -77,6 +79,7 @@ def main() -> None:
                 replanning_frequency=args.replan_freq,
                 max_lat_accel=max_lat_accel,
                 hard_lat_accel=hard_lat_accel,
+                prediction_mode=args.prediction_mode,
             )
         else:
             raise ValueError(f"Unknown planner: {pname}")

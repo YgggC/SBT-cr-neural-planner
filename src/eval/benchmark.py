@@ -1,5 +1,6 @@
 """Closed-loop multi-planner benchmark harness against CommonRoad ReactivePlanner."""
 
+import copy
 import csv
 import json
 import time
@@ -33,6 +34,8 @@ def build_rp_config(
     cfg.sampling.num_sampling_levels = int(rp_sampling_levels)
     cfg.sampling.d_min = -4.0
     cfg.sampling.d_max = 4.0
+    if hasattr(cfg, "debug"):
+        cfg.debug.multiproc = False
     cfg.update(scenario=scenario, planning_problem=planning_problem)
     return cfg
 
@@ -114,7 +117,7 @@ def run_benchmark(
     xml_paths: List[Path],
     planner_factories: Dict[str, Callable[[], Any]],
     out_dir: Path = Path("outputs"),
-    replan_freq: int = 2,
+    replan_freq: int = 3,
     max_steps_cap: int = 120,
     render_gif: bool = True,
 ) -> List[EpisodeMetrics]:
@@ -138,18 +141,21 @@ def run_benchmark(
         max_steps = infer_max_steps(pp, scenario, hard_cap=max_steps_cap)
 
         gif_states: Dict[str, List[Any]] = {}
+        gif_metrics: Dict[str, EpisodeMetrics] = {}
         for pname, factory in planner_factories.items():
             try:
                 planner = factory()
-                # Use a fresh config copy for ReactivePlanner since it mutates internal state
-                cfg_p = build_rp_config(scenario, pp, replan_freq=replan_freq)
+                # Use fresh copies for planners that mutate config or planning_problem initial_state
+                pp_p = copy.deepcopy(pp)
+                cfg_p = build_rp_config(scenario, pp_p, replan_freq=replan_freq)
                 m, states = run_single_episode(
-                    scenario, pp, ref_path, planner, cfg_p, frenet, map_ctx, max_steps
+                    scenario, pp_p, ref_path, planner, cfg_p, frenet, map_ctx, max_steps
                 )
                 all_metrics.append(m)
                 gif_states[pname] = states
+                gif_metrics[pname] = m
                 print(
-                    f"  [{pname:14s}] success={str(m.success):5s} goal={str(m.goal_reached):5s} "
+                    f"  [{pname:14s}] succ={str(m.success):5s} safe={str(m.safe_complete):5s} goal={str(m.goal_reached):5s} "
                     f"coll={str(m.collision):5s} offroad={str(m.off_road):5s} fail={str(m.plan_failed):5s} "
                     f"fb={m.fallback_count:2d} steps={m.steps:3d} v={m.avg_speed_mps:5.2f} "
                     f"alat={m.max_abs_a_lat:4.2f} jerk={m.rms_jerk:4.2f} clr={m.min_clearance_m:4.2f}m "
@@ -166,6 +172,7 @@ def run_benchmark(
                     scenario, pp, ref_path, gif_states, gif_path,
                     ego_length=float(cfg.vehicle.length),
                     ego_width=float(cfg.vehicle.width),
+                    planner_metrics=gif_metrics,
                 )
             except Exception as exc:
                 print(f"  [warn] GIF render failed for {scenario.scenario_id}: {exc}")
@@ -194,7 +201,9 @@ def run_benchmark(
             print(
                 f"  {pname:14s} (n={n}) | "
                 f"succ={sum(x.success for x in items)/n*100:5.1f}% | "
+                f"safe={sum(x.safe_complete for x in items)/n*100:5.1f}% | "
                 f"coll={sum(x.collision for x in items)/n*100:5.1f}% | "
+                f"offroad={sum(x.off_road for x in items)/n*100:5.1f}% | "
                 f"fail={sum(x.plan_failed for x in items)/n*100:5.1f}% | "
                 f"avg_v={np.mean([x.avg_speed_mps for x in items]):5.2f} | "
                 f"avg_alat={np.mean([x.max_abs_a_lat for x in items]):4.2f} | "

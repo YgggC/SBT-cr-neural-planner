@@ -173,8 +173,10 @@ class FrenetLatticeGenerator:
         if all(abs(d0 - tgt) > 0.7 for tgt in targets):
             targets.append(float(np.clip(d0, -6.0, 6.0)))
 
-        # Add gentle in-lane offsets around reference center for obstacle avoidance
-        targets.extend([-0.9, 0.9])
+        # Add gentle in-lane offsets scaled by local lane width for obstacle avoidance
+        lw = map_ctx.lane_width_at(s0) if map_ctx is not None else 3.5
+        nudge = float(np.clip(0.24 * lw, 0.35, 0.9))
+        targets.extend([-nudge, nudge])
 
         # Deduplicate within 0.55 m
         dedup: List[float] = []
@@ -360,34 +362,58 @@ class FrenetLatticeGenerator:
         min_dist_lat_lead = np.full(k_num, 10.0, dtype=np.float64)
         interaction_flag = np.zeros(k_num, dtype=np.float64)
 
-        # Track obstacle speeds for rear closing velocity estimate
+        # Track obstacle speeds for rear/front closing velocity (prefer exact state speed)
         obs_prev_pos: Dict[int, Tuple[float, float]] = {}
         n_steps = min(h1, len(obstacle_boxes_per_step))
+        hl_ego = 0.5 * self.ego_length
+        hw_ego = 0.5 * self.ego_width
+        disk_offsets = np.array([-max(0.0, hl_ego - hw_ego), 0.0, max(0.0, hl_ego - hw_ego)], dtype=np.float64)
+
         for t in range(n_steps):
             boxes = obstacle_boxes_per_step[t]
             if not boxes:
                 continue
             ox = np.array([b.cx for b in boxes], dtype=np.float64)
             oy = np.array([b.cy for b in boxes], dtype=np.float64)
-            orad = np.array([b.radius for b in boxes], dtype=np.float64)
+            oyaw = np.array([b.yaw for b in boxes], dtype=np.float64)
+            ohl = np.array([b.half_len for b in boxes], dtype=np.float64)
+            ohw = np.array([b.half_wid for b in boxes], dtype=np.float64)
             oxy = np.stack([ox, oy], axis=1)
             os_arr, od_arr = frenet.cartesian_to_frenet(oxy, s_hint=float(s_hint if s_hint is not None else s0[0]), window=100.0)
 
             ov = np.zeros(len(boxes), dtype=np.float64)
             for j, b in enumerate(boxes):
-                if b.obstacle_id in obs_prev_pos:
+                if not b.is_dynamic:
+                    ov[j] = 0.0
+                elif b.v > 1e-4:
+                    ov[j] = float(b.v)
+                elif b.obstacle_id in obs_prev_pos:
                     px, py = obs_prev_pos[b.obstacle_id]
                     ov[j] = np.hypot(b.cx - px, b.cy - py) / self.dt
                 obs_prev_pos[b.obstacle_id] = (b.cx, b.cy)
 
-            ex = batch.x[:, t][:, None]
-            ey = batch.y[:, t][:, None]
+            ex = batch.x[:, t]
+            ey = batch.y[:, t]
+            eyaw = batch.yaw[:, t]
             es = batch.s[:, t][:, None]
             ed = batch.d[:, t][:, None]
             ev = batch.v[:, t][:, None]
 
-            euclid = np.hypot(ex - ox[None, :], ey - oy[None, :]) - orad[None, :] - 0.5 * self.ego_length
-            euclid = np.maximum(0.0, euclid)
+            # Accurate surface clearance: 3-disk ego approximation in each obstacle's local box frame
+            ce = np.cos(eyaw)[:, None]
+            se = np.sin(eyaw)[:, None]
+            dx_disks = ex[:, None] + ce * disk_offsets[None, :]  # (K, 3)
+            dy_disks = ey[:, None] + se * disk_offsets[None, :]  # (K, 3)
+            rel_x = dx_disks[:, :, None] - ox[None, None, :]     # (K, 3, O)
+            rel_y = dy_disks[:, :, None] - oy[None, None, :]     # (K, 3, O)
+            co = np.cos(oyaw)[None, None, :]
+            so = np.sin(oyaw)[None, None, :]
+            u_loc = np.abs(rel_x * co + rel_y * so)
+            v_loc = np.abs(-rel_x * so + rel_y * co)
+            du = np.maximum(0.0, u_loc - ohl[None, None, :])
+            dv = np.maximum(0.0, v_loc - ohw[None, None, :])
+            disk_clr = np.maximum(0.0, np.hypot(du, dv) - hw_ego)  # (K, 3, O)
+            euclid = np.min(disk_clr, axis=1)  # (K, O)
             min_dist_all = np.minimum(min_dist_all, np.min(euclid, axis=1))
 
             ds = os_arr[None, :] - es
@@ -398,7 +424,7 @@ class FrenetLatticeGenerator:
             # Front vehicle in same lane
             front_mask = same_lane & (ds > 0.0) & (ds < dist_cap)
             if np.any(front_mask):
-                gap_f = np.where(front_mask, np.maximum(0.0, ds - 0.5 * self.ego_length - orad[None, :]), dist_cap)
+                gap_f = np.where(front_mask, np.maximum(0.0, ds - hl_ego - ohl[None, :]), dist_cap)
                 f_min = np.min(gap_f, axis=1)
                 min_dist_front = np.minimum(min_dist_front, f_min)
                 f_lat = np.where(front_mask, dd, 10.0)
@@ -411,7 +437,7 @@ class FrenetLatticeGenerator:
             # Rear vehicle in same/target lane (relevant for cut-in / lane change)
             rear_mask = same_lane & (ds < 0.0) & (ds > -dist_cap)
             if np.any(rear_mask):
-                gap_r = np.where(rear_mask, np.maximum(0.0, -ds - 0.5 * self.ego_length - orad[None, :]), dist_cap)
+                gap_r = np.where(rear_mask, np.maximum(0.0, -ds - hl_ego - ohl[None, :]), dist_cap)
                 idx_r = np.argmin(gap_r, axis=1)
                 row_min_r = gap_r[np.arange(k_num), idx_r]
                 update = row_min_r < min_dist_rear

@@ -19,6 +19,7 @@ from src.common.lattice import FrenetLatticeGenerator, LatticeRolloutBatch
 from src.common.map_utils import MapContext
 from src.common.safety_shield import (
     SafetyShield,
+    extrapolate_boxes_cv,
     generate_emergency_stop,
     get_obstacle_boxes_at_step,
 )
@@ -91,10 +92,11 @@ class RuleLatticePlanner:
         self,
         dt: float = 0.1,
         horizon_steps: int = 20,
-        replanning_frequency: int = 2,
+        replanning_frequency: int = 3,
         max_lat_accel: float = 4.0,
         hard_lat_accel: float = 8.0,
         max_candidates: int = 60,
+        prediction_mode: str = "oracle",
         **kwargs: Any,
     ):
         self.dt = float(dt)
@@ -103,6 +105,9 @@ class RuleLatticePlanner:
         self.max_lat_accel = float(max_lat_accel)
         self.hard_lat_accel = float(hard_lat_accel)
         self.max_candidates = int(max_candidates)
+        if prediction_mode not in ("oracle", "cv"):
+            raise ValueError(f"prediction_mode must be 'oracle' or 'cv', got {prediction_mode}")
+        self.prediction_mode = prediction_mode
         self.params = kwargs
 
         self.scenario = None
@@ -121,6 +126,7 @@ class RuleLatticePlanner:
         self.replan_count: int = 0
 
         self._recorded_states: List[CustomState] = []
+        self._t0: int = 0
         self._curr_s_hint: float = 0.0
         self._active_traj: Optional[dict] = None
         self._active_start_step: int = 0
@@ -178,6 +184,7 @@ class RuleLatticePlanner:
             acceleration=float(getattr(x0, "acceleration", 0.0)),
         )
         self._recorded_states = [init_state]
+        self._t0 = int(x0.time_step)
         s0, _ = self.frenet.cartesian_to_frenet(init_state.position)
         self._curr_s_hint = float(s0)
         self._active_traj = None
@@ -224,11 +231,15 @@ class RuleLatticePlanner:
             frenet=self.frenet,
             map_ctx=self.map_ctx,
         )
-        obs_per_step = [
-            get_obstacle_boxes_at_step(self.scenario.obstacles, t0 + k)
-            for k in range(self.horizon_steps + 1)
-        ]
-        feasible, _ = self.shield.check_candidates(
+        if self.prediction_mode == "cv":
+            boxes_t0 = get_obstacle_boxes_at_step(self.scenario.obstacles, t0)
+            obs_per_step = extrapolate_boxes_cv(boxes_t0, self.horizon_steps, self.dt)
+        else:
+            obs_per_step = [
+                get_obstacle_boxes_at_step(self.scenario.obstacles, t0 + k)
+                for k in range(self.horizon_steps + 1)
+            ]
+        feasible, reasons = self.shield.check_candidates(
             batch.x, batch.y, batch.yaw, batch.d, batch.s,
             batch.a_lon, batch.a_lat, self.frenet, self.map_ctx, obs_per_step,
         )
@@ -262,13 +273,44 @@ class RuleLatticePlanner:
             fb = generate_emergency_stop(
                 s0, s0_d, d0, self.frenet, dt=self.dt, horizon_steps=self.horizon_steps
             )
-            self._active_traj = {
-                "x": fb["x"],
-                "y": fb["y"],
-                "yaw": fb["yaw"],
-                "v": fb["v"],
-                "a_lon": fb["a_lon"],
-            }
+            fb_coll = self.shield.check_single_trajectory_collision(
+                fb["x"], fb["y"], fb["yaw"], obs_per_step, margin_lon=0.0, margin_lat=0.0
+            )
+            fb_offroad = False
+            if self.map_ctx is not None:
+                dr, dl = self.map_ctx.corridor_bounds(fb["s"])
+                hw_eff = max(0.0, 0.5 * self.ego_width - self.shield.road_margin)
+                fb_offroad = bool(np.any((fb["d"] > dl - hw_eff) | (fb["d"] < dr + hw_eff)))
+
+            if not fb_coll and not fb_offroad:
+                self._active_traj = {
+                    "x": fb["x"],
+                    "y": fb["y"],
+                    "yaw": fb["yaw"],
+                    "v": fb["v"],
+                    "a_lon": fb["a_lon"],
+                }
+            else:
+                lu_idx = self.shield.select_least_unsafe_candidate(
+                    batch.x, batch.y, batch.yaw, batch.v, reasons, obs_per_step
+                )
+                if lu_idx is not None:
+                    self._last_chosen_idx = lu_idx
+                    self._active_traj = {
+                        "x": batch.x[lu_idx],
+                        "y": batch.y[lu_idx],
+                        "yaw": batch.yaw[lu_idx],
+                        "v": batch.v[lu_idx],
+                        "a_lon": batch.a_lon[lu_idx],
+                    }
+                else:
+                    self._active_traj = {
+                        "x": fb["x"],
+                        "y": fb["y"],
+                        "yaw": fb["yaw"],
+                        "v": fb["v"],
+                        "a_lon": fb["a_lon"],
+                    }
             self.decisions.append("fallback_stop")
 
         self._active_start_step = t0
@@ -286,7 +328,8 @@ class RuleLatticePlanner:
 
     def step(self, time_step: int) -> bool:
         curr_state = self._recorded_states[-1]
-        if self._active_traj is None or (time_step % self.replanning_frequency == 0):
+        rel_step = int(curr_state.time_step) - self._t0
+        if self._active_traj is None or (rel_step % self.replanning_frequency == 0):
             if not self._plan_from_state(curr_state):
                 return False
 

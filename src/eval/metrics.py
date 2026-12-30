@@ -14,6 +14,7 @@ class EpisodeMetrics:
     scenario_id: str
     planner: str
     success: bool
+    safe_complete: bool
     goal_reached: bool
     collision: bool
     off_road: bool
@@ -53,6 +54,7 @@ def evaluate_episode(
             scenario_id=scenario_id,
             planner=planner_name,
             success=False,
+            safe_complete=False,
             goal_reached=False,
             collision=False,
             off_road=False,
@@ -112,13 +114,15 @@ def evaluate_episode(
     rt_mean = float(np.mean(step_times_ms)) if step_times_ms else 0.0
     rt_p95 = float(np.percentile(step_times_ms, 95)) if step_times_ms else 0.0
 
-    # Success: reached goal (or survived full episode for survival-only scenarios) without collision or failure
-    success = bool(goal_reached and not collision and not off_road and not plan_failed)
+    # Success: reached goal without collision/off-road/failure; safe_complete: survived episode safely
+    safe_complete = bool(not collision and not off_road and not plan_failed)
+    success = bool(goal_reached and safe_complete)
 
     return EpisodeMetrics(
         scenario_id=scenario_id,
         planner=planner_name,
         success=success,
+        safe_complete=safe_complete,
         goal_reached=bool(goal_reached),
         collision=bool(collision),
         off_road=bool(off_road),

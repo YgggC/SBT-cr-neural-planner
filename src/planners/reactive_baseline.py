@@ -2,23 +2,33 @@
 Adapter wrapping TUM CommonRoad `ReactivePlanner` as a standalone planner.
 """
 
-from typing import Any, List, Optional, Tuple
+from typing import Any, List, Optional, Sequence, Tuple
 import numpy as np
 
 from commonroad.scenario.obstacle import DynamicObstacle
 from commonroad_rp.reactive_planner import ReactivePlanner
 from commonroad_rp.utility.utils_coordinate_system import create_coordinate_system
 
+from src.common.frenet import SmoothFrenet
+
 
 class ReactivePlannerAdapter:
     """
     Standalone adapter wrapping TUM CommonRoad `ReactivePlanner`.
-    Preserves the exact closed-loop replanning behavior of the original optimizer.
+    Preserves the exact closed-loop replanning behavior of the original optimizer,
+    with optional smoothed reference path and relaxed kinematic constraints.
     """
 
     name: str = "reactive"
 
-    def __init__(self, **kwargs: Any):
+    def __init__(
+        self,
+        smooth_ref: bool = False,
+        drop_constraints: Sequence[str] = (),
+        **kwargs: Any,
+    ):
+        self.smooth_ref = bool(smooth_ref)
+        self.drop_constraints = tuple(drop_constraints)
         self.params = kwargs
         self.scenario = None
         self.planning_problem = None
@@ -40,8 +50,18 @@ class ReactivePlannerAdapter:
     ) -> None:
         self.scenario = scenario
         self.planning_problem = planning_problem
-        self.reference_path = np.asarray(reference_path, dtype=float)
+        raw_ref = np.asarray(reference_path, dtype=float)
+        if self.smooth_ref:
+            try:
+                raw_ref = SmoothFrenet(raw_ref, resample_ds=1.5, smooth_window=9).pts
+            except ValueError:
+                pass
+        self.reference_path = raw_ref
         self.config = config
+        if self.drop_constraints and hasattr(config.planning, "constraints_to_check"):
+            config.planning.constraints_to_check = [
+                c for c in config.planning.constraints_to_check if c not in self.drop_constraints
+            ]
         self.dt = float(config.planning.dt)
         self.decisions = []
 
@@ -50,13 +70,16 @@ class ReactivePlannerAdapter:
             coordinate_system=create_coordinate_system(self.reference_path)
         )
         self._planner.record_state_and_input(self._planner.x_0)
+        self._t0 = int(self._planner.x_0.time_step)
         self._optimal = None
         self._ego_vehicle = None
         self._sampled_trajectory_bundle = None
 
     def step(self, time_step: int) -> bool:
         freq = self.config.planning.replanning_frequency
-        plan_new_trajectory = (time_step % freq == 0)
+        curr_t = int(self._planner.record_state_list[-1].time_step)
+        rel_step = curr_t - self._t0
+        plan_new_trajectory = (self._optimal is None) or (rel_step % freq == 0)
 
         if plan_new_trajectory:
             self._planner.set_desired_velocity(current_speed=self._planner.x_0.velocity)
@@ -79,7 +102,7 @@ class ReactivePlannerAdapter:
             )
             self._sampled_trajectory_bundle = self._planner.stored_trajectories
         else:
-            temp = time_step % freq
+            temp = rel_step % freq
             self._planner.record_state_and_input(self._optimal[0].state_list[1 + temp])
             self._planner.reset(
                 initial_state_cart=self._planner.record_state_list[-1],

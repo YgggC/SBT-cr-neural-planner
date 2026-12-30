@@ -21,6 +21,7 @@ class ObstacleBox:
     half_wid: float
     radius: float
     is_dynamic: bool
+    v: float = 0.0
 
 
 def _extract_box_from_shape(
@@ -30,6 +31,7 @@ def _extract_box_from_shape(
     cy: float,
     yaw: float,
     is_dynamic: bool,
+    v: float = 0.0,
 ) -> ObstacleBox:
     if isinstance(shape, Rectangle):
         hl = 0.5 * float(shape.length)
@@ -46,7 +48,7 @@ def _extract_box_from_shape(
     else:
         hl, hw = 2.2, 1.0
     radius = float(np.hypot(hl, hw))
-    return ObstacleBox(obs_id, float(cx), float(cy), float(yaw), hl, hw, radius, is_dynamic)
+    return ObstacleBox(obs_id, float(cx), float(cy), float(yaw), hl, hw, radius, is_dynamic, float(v))
 
 
 def get_obstacle_boxes_at_step(
@@ -69,6 +71,7 @@ def get_obstacle_boxes_at_step(
                     st.position[1],
                     getattr(st, "orientation", 0.0),
                     is_dynamic=False,
+                    v=0.0,
                 )
             )
         elif isinstance(obs, DynamicObstacle):
@@ -83,9 +86,41 @@ def get_obstacle_boxes_at_step(
                     st.position[1],
                     getattr(st, "orientation", 0.0),
                     is_dynamic=True,
+                    v=float(getattr(st, "velocity", 0.0)),
                 )
             )
     return boxes
+
+
+def extrapolate_boxes_cv(
+    boxes_t0: Sequence[ObstacleBox],
+    horizon_steps: int,
+    dt: float,
+) -> List[List[ObstacleBox]]:
+    """Extrapolate t0 obstacle snapshots over [0, horizon_steps] with constant velocity."""
+    out: List[List[ObstacleBox]] = []
+    for k in range(horizon_steps + 1):
+        t_off = k * dt
+        step_boxes: List[ObstacleBox] = []
+        for b in boxes_t0:
+            if not b.is_dynamic or abs(b.v) < 1e-4 or k == 0:
+                step_boxes.append(b)
+            else:
+                step_boxes.append(
+                    ObstacleBox(
+                        obstacle_id=b.obstacle_id,
+                        cx=b.cx + b.v * np.cos(b.yaw) * t_off,
+                        cy=b.cy + b.v * np.sin(b.yaw) * t_off,
+                        yaw=b.yaw,
+                        half_len=b.half_len,
+                        half_wid=b.half_wid,
+                        radius=b.radius,
+                        is_dynamic=True,
+                        v=b.v,
+                    )
+                )
+        out.append(step_boxes)
+    return out
 
 
 def _obb_overlap_batch(
@@ -272,6 +307,53 @@ class SafetyShield:
             if np.any(hits):
                 return True
         return False
+
+    def select_least_unsafe_candidate(
+        self,
+        x: np.ndarray,
+        y: np.ndarray,
+        yaw: np.ndarray,
+        v: np.ndarray,
+        reasons: Dict[str, np.ndarray],
+        obstacle_boxes_per_step: List[List[ObstacleBox]],
+    ) -> Optional[int]:
+        """
+        When no candidate is strictly feasible, pick the candidate that avoids
+        wrong-way/offroad if possible and maximizes time-to-first-collision
+        while preferring lower terminal speed.
+        """
+        k_num, h_num = x.shape
+        if k_num == 0:
+            return None
+
+        first_hit = np.full(k_num, h_num + 1, dtype=np.int64)
+        n_steps = min(h_num, len(obstacle_boxes_per_step))
+        for t in range(n_steps):
+            boxes = obstacle_boxes_per_step[t]
+            if not boxes:
+                continue
+            ox = np.array([b.cx for b in boxes], dtype=np.float64)
+            oy = np.array([b.cy for b in boxes], dtype=np.float64)
+            oyaw = np.array([b.yaw for b in boxes], dtype=np.float64)
+            ohl = np.array([b.half_len for b in boxes], dtype=np.float64)
+            ohw = np.array([b.half_wid for b in boxes], dtype=np.float64)
+            hits = _obb_overlap_batch(
+                x[:, t], y[:, t], yaw[:, t], 0.5 * self.ego_length, 0.5 * self.ego_width,
+                ox, oy, oyaw, ohl, ohw,
+            )
+            coll_t = np.any(hits, axis=1)
+            first_hit = np.where(coll_t & (first_hit > h_num), t, first_hit)
+
+        wrong_way = reasons.get("wrong_way", np.zeros(k_num, dtype=bool))
+        offroad = reasons.get("offroad", np.zeros(k_num, dtype=bool))
+        # Prefer: on-road & right-way > late collision > lower terminal speed
+        score = (
+            first_hit.astype(np.float64) * 100.0
+            - wrong_way.astype(np.float64) * 1000.0
+            - offroad.astype(np.float64) * 300.0
+            - v[:, -1] * 2.0
+        )
+        return int(np.argmax(score))
 
 
 def generate_emergency_stop(

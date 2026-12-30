@@ -16,9 +16,9 @@ dependencies = [
     "pyyaml",
     "shapely",
     "torch>=2.0",
-    "commonroad-io",
-    "commonroad-route-planner",
-    "commonroad-reactive-planner",
+    "commonroad-io>=2024.3,<2025.0",
+    "commonroad-route-planner>=2025.1.0,<2026.0",
+    "commonroad-reactive-planner>=2025.1",
 ]
 
 [tool.setuptools.packages.find]

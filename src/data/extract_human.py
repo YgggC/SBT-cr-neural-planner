@@ -93,13 +93,29 @@ def extract_from_scenario(
         "kept": 0,
     }
 
+    # Pre-cache obstacle boxes once per scenario across all relevant time steps
+    all_t_min: Optional[int] = None
+    all_t_max: Optional[int] = None
+    parsed_list = []
     for obs in dyn_obstacles:
         parsed = _obstacle_state_arrays(obs)
         if parsed is None:
             continue
-        ts, xy, yaw, v, a = parsed
-        if len(ts) < horizon_steps + 2:
+        ts_o = parsed[0]
+        if len(ts_o) < horizon_steps + 2:
             continue
+        parsed_list.append((obs, parsed))
+        t_lo, t_hi = int(ts_o[0]), int(ts_o[-1])
+        all_t_min = t_lo if all_t_min is None else min(all_t_min, t_lo)
+        all_t_max = t_hi if all_t_max is None else max(all_t_max, t_hi)
+
+    scenario_box_cache: Dict[int, List] = {}
+    if all_t_min is not None and all_t_max is not None:
+        for t_val in range(all_t_min, all_t_max + 1):
+            scenario_box_cache[t_val] = get_obstacle_boxes_at_step(scenario.obstacles, t_val)
+
+    for obs, parsed in parsed_list:
+        ts, xy, yaw, v, a = parsed
 
         # Smooth vehicle dimensions
         if isinstance(obs.obstacle_shape, Rectangle):
@@ -136,18 +152,18 @@ def extract_from_scenario(
         yaw_u = np.unwrap(yaw)
         a_lon_est = np.gradient(v, dt)
         a_lat_est = v * np.gradient(yaw_u, dt)
-        desired_v = float(np.clip(max(float(v[0]), 10.0), 6.0, 33.3))
+        # Use 80th percentile trajectory speed as desired cruise speed (avoids v[0]=0 bias)
+        desired_v = float(np.clip(max(float(np.percentile(v, 80)), 10.0), 6.0, 33.3))
 
         stats["vehicles"] += 1
         s_hint = None
-        exclude_ids = {obs.obstacle_id}
+        ego_obs_id = int(obs.obstacle_id)
 
-        # Precompute obstacle boxes per time step across this vehicle's lifetime (with ego removed)
-        box_cache: Dict[int, List] = {}
-        for t_val in range(int(ts[0]), int(ts[-1]) + 1):
-            box_cache[t_val] = get_obstacle_boxes_at_step(
-                scenario.obstacles, t_val, exclude_ids=exclude_ids
-            )
+        # Reuse scenario-level box cache with ego removed
+        box_cache: Dict[int, List] = {
+            t_val: [b for b in scenario_box_cache.get(t_val, []) if b.obstacle_id != ego_obs_id]
+            for t_val in range(int(ts[0]), int(ts[-1]) + 1)
+        }
 
         for idx in range(0, len(ts) - horizon_steps, stride):
             stats["frames_total"] += 1
